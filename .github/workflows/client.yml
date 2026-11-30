@@ -7,10 +7,8 @@ on:
       - "src/client/**"
       - "src/shared/**"
       - "CMakeLists.txt"
+      - "build_src-static.sh"
       - ".github/workflows/client.yml"
-
-env:
-  BUILD_TYPE: Release
 
 jobs:
   build:
@@ -19,16 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download prerequisites
-        run: sudo apt-get update && sudo apt-get install -y libssl-dev g++
-
-      - name: Build the program
-        run: ./build_src-static.sh
+      - name: Build the program (Alpine, static)
+        run: |
+          docker run --rm -v "${{ github.workspace }}":/src -w /src alpine:3.22 sh -c '
+            set -e
+            apk add --no-cache build-base cmake openssl-dev openssl-libs-static
+            ./build_src-static.sh
+          '
 
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          # Artifact name. If the `archive` input is `false`, the name of the file uploaded will be the artifact name.
-          name: hikup # optional, default is artifact
-          # A file, directory or wildcard pattern that describes what to upload.
-          path: ${{github.workspace}}/build/hikup
+          name: hikup
+          path: ${{ github.workspace }}/build/hikup
