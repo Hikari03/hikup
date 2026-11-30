@@ -1,10 +1,10 @@
-# Hikup
+# ![](docs-include/logo.svg) 
 
 [![wakatime](https://wakatime.com/badge/user/d150384a-c51c-4144-8898-22213a8a0f55/project/99adba71-871b-4afe-af2c-5039c8030cc8.svg)](https://wakatime.com/badge/user/d150384a-c51c-4144-8898-22213a8a0f55/project/99adba71-871b-4afe-af2c-5039c8030cc8)
 
-![](https://tokei.rs/b1/github/Hikari03/hikup)
 
-### File Sharing Made Easy
+
+## File Sharing Made Easy
 
 - **File Management**: Effortlessly upload, download, and remove files with just one command.
 - **Secure Transfer**: All data transfers between the client and server are encrypted using QUIC to ensure data integrity and privacy. (man-in-the-middle attack not possible with installed certificates)
@@ -15,6 +15,8 @@
     3. Recipients can use the hash to download the file directly from the server using the `hikup` command or with HTTP.
 
 - **Redundant servers**: Sync between servers easily.
+
+### **How does it look? see [Screenshots](#Screenshots)**
 
 > [!NOTE]
 > If you append `?view=yes` to the HTTP link, you can view the file directly in the browser.
@@ -127,6 +129,25 @@ cmake --build build --target hikup-server -j $(nproc)
 
 ## Static builds
 Use `*-static`flavours of scripts for this. Ensure that you have static library of OpenSSL.
+
+# Screenshots
+## `hikup ls`
+![](docs-include/ls.png)
+
+## `hikup up`
+![](docs-include/up.png)
+
+## `hikup down`
+![](docs-include/down.png)
+
+## `hikup up -` batch upload
+![](docs-include/batch-up.png)
+
+## View in browser
+![](docs-include/browser-view.png)
+
+## List all files (You need to login using admin credentials)
+![](docs-include/browser-ls.png)
 
 # Acknowledgements
 - [openssl](https://github.com/openssl/openssl) for encryption
