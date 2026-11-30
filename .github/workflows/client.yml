@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Download prerequisites
-        run: apt install libssl-dev g++
+        run: sudo apt-get update && sudo apt-get install -y libssl-dev g++
 
       - name: Build the program
         run: ./build_src-static.sh
