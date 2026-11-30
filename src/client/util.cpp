@@ -4,7 +4,6 @@
 #include <fstream>
 #include <iostream>
 #include <memory>
-#include <sodium.h>
 #include <string>
 #include <vector>
 #include <openssl/evp.h>
