@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main", "dev" ]
     paths:
-      - "src/src/**"
+      - "src/client/**"
       - "src/shared/**"
       - "CMakeLists.txt"
       - ".github/workflows/client.yml"
