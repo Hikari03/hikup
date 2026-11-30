@@ -30,84 +30,50 @@ else()
     message(STATUS "Configuring for dynamic build")
 endif()
 
-add_executable(hikup src/client/main.cpp
-        src/shared/Connection.hpp
-        src/shared/Connection.cpp
-        src/client/util.cpp
-        src/client/CommandType.cpp
-        src/client/Color.hpp
-        src/shared/FileInfo.cpp
-        src/shared/FileInfo.hpp
-        src/shared/utils.cpp
-        src/shared/utils.cpp
-        src/shared/utils.hpp
-        src/client/BatchHandlers.hpp
-        src/client/BatchHandlers.cpp
-        src/client/CommandHandlers.cpp
-        src/client/CommandHandlers.hpp
-        src/client/E2E.cpp
-        src/client/E2E.hpp
-        src/client/CommandType.hpp
-        src/client/Style.hpp)
-
-add_executable(hikup-server src/server/main.cpp
-        src/server/terminal.cpp
-        src/server/accepter.cpp
-        src/server/ClientInfo.cpp
-        src/server/ClientInfo.hpp
-        src/server/ConnectionServer.cpp
-        src/server/ConnectionServer.hpp
-        src/shared/Connection.hpp
-        src/shared/Connection.cpp
-        src/server/HTTPFileServer.cpp
-        src/server/HTTPFileServer.hpp
-        src/server/WebPages.hpp
-        src/server/includes/mongoose.c
-        src/server/includes/mongoose.h
-        src/server/includes/toml.hpp
-        src/shared/FileInfo.cpp
-        src/shared/FileInfo.hpp
-        src/shared/utils.cpp
-        src/shared/utils.cpp
-        src/shared/utils.hpp
-        src/server/ConnectionHandler.cpp
-        src/server/ConnectionHandler.hpp
-        src/server/Settings.hpp
-        src/server/Settings.cpp
-        src/server/utils.cpp
-        src/server/utils.hpp
-        src/server/FileTracker.cpp
-        src/server/FileTracker.hpp
-        src/server/CertGen.cpp
-        src/server/CertGen.hpp)
+option(HIKUP_BUILD_SERVER "Build hikup-server (needs libcurl)" ON)
 
 find_package(OpenSSL REQUIRED)
+
+file(GLOB_RECURSE HIKUP_SHARED_SOURCES CONFIGURE_DEPENDS src/shared/*.cpp src/shared/*.hpp)
+file(GLOB_RECURSE HIKUP_CLIENT_SOURCES CONFIGURE_DEPENDS src/client/*.cpp src/shared/*.hpp)
+
+add_executable(hikup ${HIKUP_CLIENT_SOURCES} ${HIKUP_SHARED_SOURCES})
 target_link_libraries(hikup PRIVATE OpenSSL::SSL)
 
-find_package(CURL REQUIRED)   # server-side URL fetch for `hikup fetch`
+set(HIKUP_TARGETS hikup)
 
-find_library(HIKUP_NGHTTP2_LIB nghttp2 REQUIRED)
-find_library(HIKUP_CARES_LIB cares REQUIRED)
-find_library(HIKUP_PSL_LIB psl REQUIRED)
-find_library(HIKUP_Z_LIB z REQUIRED)
-find_library(HIKUP_ZSTD_LIB zstd REQUIRED)
-find_library(HIKUP_BROTLIDEC_LIB brotlidec REQUIRED)
-find_library(HIKUP_BROTLICOMMON_LIB brotlicommon REQUIRED)
-find_library(HIKUP_IDN2_LIB idn2 REQUIRED)
-find_library(HIKUP_UNISTRING_LIB unistring REQUIRED)
+if(HIKUP_BUILD_SERVER)
+    file(GLOB_RECURSE HIKUP_SERVER_SOURCES CONFIGURE_DEPENDS
+            src/server/*.cpp src/server/*.hpp src/server/includes/*.c src/server/includes/*.h)
+    add_executable(hikup-server ${HIKUP_SERVER_SOURCES} ${HIKUP_SHARED_SOURCES})
 
-target_link_libraries(hikup-server PRIVATE
-        OpenSSL::SSL
-        CURL::libcurl
-        ${HIKUP_NGHTTP2_LIB}
-        ${HIKUP_CARES_LIB}
-        ${HIKUP_PSL_LIB}
-        ${HIKUP_Z_LIB}
-        ${HIKUP_ZSTD_LIB}
-        ${HIKUP_BROTLIDEC_LIB}
-        ${HIKUP_BROTLICOMMON_LIB}
-        ${HIKUP_IDN2_LIB}
-        ${HIKUP_UNISTRING_LIB})
+    find_package(CURL REQUIRED)   # server-side URL fetch for `hikup fetch`
+
+    find_library(HIKUP_NGHTTP2_LIB nghttp2 REQUIRED)
+    find_library(HIKUP_CARES_LIB cares REQUIRED)
+    find_library(HIKUP_PSL_LIB psl REQUIRED)
+    find_library(HIKUP_Z_LIB z REQUIRED)
+    find_library(HIKUP_ZSTD_LIB zstd REQUIRED)
+    find_library(HIKUP_BROTLIDEC_LIB brotlidec REQUIRED)
+    find_library(HIKUP_BROTLICOMMON_LIB brotlicommon REQUIRED)
+    find_library(HIKUP_IDN2_LIB idn2 REQUIRED)
+    find_library(HIKUP_UNISTRING_LIB unistring REQUIRED)
+
+    target_link_libraries(hikup-server PRIVATE
+            OpenSSL::SSL
+            CURL::libcurl
+            ${HIKUP_NGHTTP2_LIB}
+            ${HIKUP_CARES_LIB}
+            ${HIKUP_PSL_LIB}
+            ${HIKUP_Z_LIB}
+            ${HIKUP_ZSTD_LIB}
+            ${HIKUP_BROTLIDEC_LIB}
+            ${HIKUP_BROTLICOMMON_LIB}
+            ${HIKUP_IDN2_LIB}
+            ${HIKUP_UNISTRING_LIB})
+
+    list(APPEND HIKUP_TARGETS hikup-server)
+endif()
 
 include(GNUInstallDirs)
 
