@@ -86,7 +86,7 @@ target_link_libraries(hikup OpenSSL::SSL)
 target_link_libraries(hikup-server OpenSSL::SSL)
 
 find_package(CURL REQUIRED)   # server-side URL fetch for `hikup fetch`
-target_link_libraries(hikup-server CURL::libcurl)
+target_link_libraries(hikup-server PRIVATE CURL::libcurl)
 
 # libcurl.a references its private dependencies, which the CURL::libcurl
 # target does not carry onto the link line — link them explicitly; in a
