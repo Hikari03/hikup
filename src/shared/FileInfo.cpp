@@ -54,6 +54,10 @@ FileInfo::FileInfo ( std::string encodedRepresentation ) {
                 _hash = token;
                 break;
             case 2:
+                // std::stoull accepts negatives and wraps them (-1 -> SIZE_MAX)
+                if ( token.find('-') != std::string::npos )
+                    throw std::runtime_error("Invalid size in FileInfo representation: " + token + " | negative size");
+
                 try {
                     _size = std::stoull(token);
                 } catch ( const std::exception& e ) {
@@ -63,6 +67,14 @@ FileInfo::FileInfo ( std::string encodedRepresentation ) {
             case 3:
                 try {
                     const auto timeInSeconds = std::stol(token);
+
+                    // utc_clock counts nanoseconds — the seconds -> nanoseconds
+                    // conversion in the time_point constructor below overflows the
+                    // int64 rep beyond +-9'223'372'036 s (~year 2262), which is UB.
+                    // Reject anything outside the representable range instead.
+                    if ( timeInSeconds > 9'223'372'036 || timeInSeconds < -9'223'372'036 )
+                        throw std::out_of_range("date out of representable range");
+
                     _creationDate = std::chrono::time_point<std::chrono::utc_clock>(std::chrono::seconds(timeInSeconds));
                 } catch ( const std::exception& e) {
                     throw std::runtime_error("Invalid upload date in FileInfo representation: " + token + " | " + e.what());

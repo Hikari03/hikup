@@ -4,3 +4,4 @@ build*/
 storage
 auth
 trusted-certs
+fuzz/

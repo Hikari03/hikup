@@ -44,36 +44,38 @@ Settings Settings::loadFromFile ( const std::filesystem::path& filePath ) {
 
     Settings result;
 
-    result.wantHttp = settings["server"]["wantHttpServer"].as_boolean()->value_or(false);
-    result.hostname = settings["server"]["hostname"].as_string()->value_or("<NOT-DEFINED>");
-    result.hikupPort = settings["server"]["hikupPort"].as_integer()->value_or(6998);
+    // node_view::value_or() falls back to the default when the key is missing
+    // or holds a different type — the as_boolean()->value_or() chain
+    // dereferenced a null pointer in exactly those cases.
+    result.wantHttp = settings["server"]["wantHttpServer"].value_or(false);
+    result.hostname = settings["server"]["hostname"].value_or(std::string("<NOT-DEFINED>"));
+    result.hikupPort = settings["server"]["hikupPort"].value_or(6998);
 
     if ( result.wantHttp ) {
-        result.httpAddress = settings["server"]["httpAddress"].as_string()->value_or("http://0.0.0.0:6997");
-        result.httpProtocol = settings["server"]["httpProtocol"].as_string()->value_or("http");
-        result.httpDisplayInBrowser = settings["server"]["httpDisplayInBrowser"].as_boolean()->value_or(false);
+        result.httpAddress = settings["server"]["httpAddress"].value_or(std::string("http://0.0.0.0:6997"));
+        result.httpProtocol = settings["server"]["httpProtocol"].value_or(std::string("http"));
+        result.httpDisplayInBrowser = settings["server"]["httpDisplayInBrowser"].value_or(false);
     }
 
-    result.authUser = settings["auth"]["user"].as_string()->value_or("admin");
-    result.authPass = settings["auth"]["password"].as_string()->value_or("admin");
+    result.authUser = settings["auth"]["user"].value_or(std::string("admin"));
+    result.authPass = settings["auth"]["password"].value_or(std::string("admin"));
 
     if ( const auto syncTargets = settings["syncTargets"]["targets"].as_array() ) {
-        auto it = syncTargets->begin();
-        while ( it != syncTargets->end() ) {
-            const auto target = it->as_table();
+        for ( const auto& entry : *syncTargets ) {
+            const auto target = entry.as_table();
+            if ( !target ) // tables have no value_or — skip non-table entries
+                continue;
 
             result.syncTargets.emplace_back(
-                target->get("name")->as_string()->value_or("INVALID"),
-                target->get("address")->as_string()->value_or("INVALID"),
-                target->get("user")->as_string()->value_or("INVALID"),
-                target->get("pass")->as_string()->value_or("INVALID"),
-                target->get("tlsCertVerify")->as_boolean()->value_or(false)
+                (*target)["name"].value_or(std::string("INVALID")),
+                (*target)["address"].value_or(std::string("INVALID")),
+                (*target)["user"].value_or(std::string("INVALID")),
+                (*target)["pass"].value_or(std::string("INVALID")),
+                (*target)["tlsCertVerify"].value_or(false)
             );
-
-            ++it;
         }
     }
-    result.syncPeriod = settings["syncTargets"]["syncPeriod"].as_integer()->value_or(30);
+    result.syncPeriod = settings["syncTargets"]["syncPeriod"].value_or(30);
 
 
     return result;
